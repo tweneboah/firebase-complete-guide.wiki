@@ -1,27 +1,58 @@
+# Import the necessary modules
+
+```js
+// Firebase App (the core Firebase SDK) is always required and must be listed first
+import * as firebase from "firebase/app";
+
+// If you enabled Analytics in your project, add the Firebase SDK for Analytics
+import "firebase/analytics";
+
+// Add the Firebase products that you want to use
+import "firebase/auth"; //Authentication
+import "firebase/firestore"; //Database
+```
+
+# Configure firebase
+
 ```js
 
-/** @format */
+// Initialize Cloud Firestore through Firebase
 
-const cafeList = document.querySelector("#cafe-list");
-const form = document.querySelector("#add-cafe-form");
-// create element & render cafe
-function renderCafe(doc) {
-  let li = document.createElement("li");
-  let name = document.createElement("span");
-  let city = document.createElement("span");
+const firebaseConfig = {
+  apiKey: "AIzaSyC_w76EQRZZfrMfeRNthiFB-i6sqqiMLqE",
+  authDomain: "react-redux-firebase-tod-9953e.firebaseapp.com",
+  databaseURL: "https://react-redux-firebase-tod-9953e.firebaseio.com",
+  projectId: "react-redux-firebase-tod-9953e",
+  storageBucket: "react-redux-firebase-tod-9953e.appspot.com",
+  messagingSenderId: "1061497709689",
+  appId: "1:1061497709689:web:30457cecc7ddec1fa6a0a8",
+  measurementId: "G-78KW7BQ622"
+};
 
-  li.setAttribute("data-id", doc.id);
-  name.textContent = doc.data().name;
-  city.textContent = doc.data().city;
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
 
-  li.appendChild(name);
-  li.appendChild(city);
+const  db = firebase.firestore();
+const googleAuthProvider = new firebase.auth.GoogleAuthProvider();
 
-  cafeList.appendChild(li);
-}
+```
 
-//GET DATA
+# Export the necessary firebase functions
 
+```js
+export {
+ firebase, 
+ db,
+googleAuthProvider
+ };
+```
+
+
+
+# Read DATA
+* cafes represent our table/collection
+
+```js
 db.collection("cafes")
   .get()
   .then((snapshot) => {
@@ -30,29 +61,43 @@ db.collection("cafes")
       renderCafe(doc);
     });
   });
+```
 
-// saving data
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
+# UPDATING
+
+```js
+db.collection("cafes")
+  .doc(id)
+  .update({ name: "Emmanue", age: 31, city: "kumasi" });
+
+```
+
+# Create Data
+
+```js
   db.collection("cafes").add({
     name: form.name.value,
     city: form.city.value
   });
-});
+```
 
-//DELETE
+# Delete Data
 
+```js
 const deleteData = (id) => {
   db.collection("cafes") //This means we are getting all data from cafes table/collection
     .doc(id) //This returns a single document
     .delete();
   // .doc() is use to find a single document
 };
+```
 
-//QUERY DATA
 
-//Retrieving a data with city = kumasi
+# Querying Data
 
+### Retrieving a data with city = kumasi
+
+```js
 db.collection("cafes")
   .where("city", "==", "Kumasi")
   // .where("money", "<", "90")
@@ -62,9 +107,12 @@ db.collection("cafes")
       return doc;
     });
   });
+```
 
-//ORDERING: Arranging in alphabetical order or by location
 
+# ORDERING: Arranging in alphabetical order or by location
+
+```js
 db.collection("cafes")
   .orderedBy("name")
   .get()
@@ -85,13 +133,6 @@ db.collection("cafes")
       return doc;
     });
   });
-
-//REAL TIME DATABASE
-
-//UPDATING
-
-db.collection("cafes")
-  .doc(id)
-  .update({ name: "Emmanue", age: 31, city: "kumasi" });
-
 ```
+
+
