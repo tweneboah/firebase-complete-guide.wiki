@@ -203,3 +203,64 @@ export default withRouter(withFirebase(connect(mapState, actions)(NavBar)));
 // watchEvent
 
 ```
+
+# Register
+
+* In firebase we have 2 areas for auth state
+1. firebase.auth from firebase
+2. firebase.profile = created by us when we manually created a user in our console. since we did,'t create using the firebase sdk that field is empty but when we create a user using a form that profile field will be populated with the user info and we can decide what should go into this profile
+
+3. The confusing part is that this profile was created in firestore but it's available in the firebase reducer but the data will be in firestore this is because of our configuration settings we made earlier on thus useFirestore for profile, it means use firstore  data for profile in firebase profile .
+
+4. Our main target is to update the **firebase.auth.displayName** field and **firebase.profile**
+
+```js
+
+export const registerUser = (user) => {
+  return async (dispatch, getState, { getFirebase, getFirestore }) => {
+    const firebase = getFirebase();
+    const firestore = getFirestore();
+
+    try {
+      let createdUser = await firebase
+        .auth()
+        .createUserWithEmailAndPassword(user.email, user.password);
+      //Here the user is created and it's found createdUser.user
+      //on this user object we have a function call updateProfile from our bindings
+      console.log(createdUser);
+      await createdUser.user.updateProfile({
+        displayName: user.displayName
+      });
+      //Create a new user in our firestore database
+      let newUser = {
+        displayName: user.displayName,
+        createdAt: firestore.FieldValue.serverTimestamp()
+      };
+
+      //Create the user now.
+      //we are using set because we have the user id already created but when when we use add firebase will create a different id
+      await firestore.set(`users/${createdUser.user.uid}`, { ...newUser });
+      dispatch(closeModal());
+    } catch (error) {
+      console.log(error);
+    }
+  };
+};
+```
+
+# THE USER OBJECT WHEN A NEW USER IS REGISTERED
+
+// {user: Q, credential: null, additionalUserInfo: hg, operationType: "signIn"}
+
+```js
+o: "event-app-9b4f7.firebaseapp.com"
+uid: "Wo1uXQexrxbafxesHe1MLfvhTlA2"
+displayName: "Akosua"
+photoURL: null
+email: "twentekghana@gmail.com"
+emailVerified: false phoneNumber: null
+isAnonymous: false tenantId: null
+```
+
+## NOTE: Since the auth data in firebase is slow in updating we will rather use the profile in the firebase because that data is coming from firestore
+
